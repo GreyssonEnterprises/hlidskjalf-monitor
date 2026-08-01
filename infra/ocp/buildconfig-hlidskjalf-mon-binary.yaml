@@ -1,0 +1,20 @@
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: hlidskjalf-mon-binary
+  namespace: hlidskjalf-monitor
+spec:
+  failedBuildsHistoryLimit: 2
+  successfulBuildsHistoryLimit: 2
+  runPolicy: Serial
+  source:
+    type: Binary
+    binary: {}
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile.bun-server
+  output:
+    to:
+      kind: ImageStreamTag
+      name: hlidskjalf-mon:latest

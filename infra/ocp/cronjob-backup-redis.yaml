@@ -10,7 +10,7 @@ spec:
   failedJobsHistoryLimit: 3
   jobTemplate:
     spec:
-      activeDeadlineSeconds: 600
+      activeDeadlineSeconds: 1800
       template:
         spec:
           restartPolicy: Never
@@ -27,8 +27,8 @@ spec:
                   redis-cli -h redis-svc.hlidskjalf-monitor.svc -p 6379 BGSAVE
                   sleep 5
                   redis-cli -h redis-svc.hlidskjalf-monitor.svc -p 6379 LASTSAVE
-                  cp /var/lib/redis/data/dump.rdb /backup/redis-${TIMESTAMP}.rdb 2>/dev/null || echo "[backup] RDB copy skipped (no dump.rdb mount)"
-                  cp -r /app/data /backup/config-data-${TIMESTAMP} 2>/dev/null || echo "[backup] config-data copy skipped"
+                  redis-cli -h redis-svc.hlidskjalf-monitor.svc -p 6379 --rdb /backup/redis-${TIMESTAMP}.rdb
+                  tar -C /config-data -czf /backup/config-data-${TIMESTAMP}.tgz .
                   echo "[backup] Done"
               env:
                 - name: REDIS_URL
@@ -37,7 +37,7 @@ spec:
                 - name: backup-storage
                   mountPath: /backup
                 - name: config-data
-                  mountPath: /app/data
+                  mountPath: /config-data
                   readOnly: true
               resources:
                 requests:
@@ -49,7 +49,7 @@ spec:
           volumes:
             - name: backup-storage
               persistentVolumeClaim:
-                claimName: config-data
+                claimName: backup-data
             - name: config-data
               persistentVolumeClaim:
                 claimName: config-data
