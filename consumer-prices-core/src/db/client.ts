@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { resolvePgSsl } from './ssl.js';
 
 const { Pool } = pg;
 
@@ -14,7 +15,7 @@ export function getPool(): pg.Pool {
       max: 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
-      ssl: databaseUrl.includes('localhost') ? false : { rejectUnauthorized: false },
+      ssl: resolvePgSsl({ databaseUrl }),
     });
 
     _pool.on('error', (err) => {
